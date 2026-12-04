@@ -1,30 +1,35 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
+import 'package:flutter_test/flutter_test.dart';
 import 'package:rm_field_portal/main.dart';
+import 'package:rm_field_portal/screens/customer_detail_screen.dart';
+import 'package:rm_field_portal/screens/customer_list_screen.dart';
+import 'package:rm_field_portal/screens/dashboard_screen.dart';
+import 'package:rm_field_portal/screens/login_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets(
+    'End-to-end 4-screen flow renders cleanly without overflow on 360x640',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      await tester.pumpWidget(const RmFieldPortalApp());
+      expect(find.byType(LoginScreen), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DashboardScreen), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+      await tester.ensureVisible(find.text('View All'));
+      await tester.tap(find.text('View All'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CustomerListScreen), findsOneWidget);
+
+      await tester.tap(find.text('View Details >').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(CustomerDetailScreen), findsOneWidget);
+
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
