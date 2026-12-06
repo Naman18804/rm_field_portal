@@ -14,14 +14,14 @@ enum CustomerStatus {
 
 /// Filter options shown in the Customer Directory horizontal chip strip.
 enum CustomerFilter {
-  all('All (14)'),
-  hotLeads('Hot Leads (5)'),
-  pendingKyc('Pending KYC (4)'),
-  closed('Closed (5)');
+  all('All'),
+  hotLeads('Hot Leads'),
+  pendingKyc('Pending KYC'),
+  closed('Closed');
 
-  const CustomerFilter(this.label);
+  const CustomerFilter(this.baseLabel);
 
-  final String label;
+  final String baseLabel;
 }
 
 /// Structured customer/lead domain model for the RM Field Portal.

@@ -18,9 +18,29 @@ void main() {
     expect(theme.textTheme.headlineMedium?.fontFamily, AppTextStyles.fontFamily);
   });
 
-  test('MockPortalData contains at least 6 distinct customers with 3 activity logs each', () {
-    expect(MockPortalData.customers.length, greaterThanOrEqualTo(6));
+  test('MockPortalData contains 14 distinct customers matching filter counts and 3 activity logs each', () {
+    expect(MockPortalData.customers.length, 14);
     expect(MockPortalData.todayFollowUps.length, 3);
+    expect(
+      MockPortalData.customers.where((c) => c.status == CustomerStatus.hot).length,
+      5,
+    );
+    expect(
+      MockPortalData.customers
+          .where((c) => c.status == CustomerStatus.pendingKyc)
+          .length,
+      4,
+    );
+    expect(
+      MockPortalData.customers
+          .where((c) => c.status == CustomerStatus.closed)
+          .length,
+      5,
+    );
+    expect(
+      MockPortalData.customers.map((c) => c.cif).toSet().length,
+      14,
+    );
     for (final customer in MockPortalData.customers) {
       expect(customer.initials, isNotEmpty);
       expect(customer.activityLogs.length, 3);

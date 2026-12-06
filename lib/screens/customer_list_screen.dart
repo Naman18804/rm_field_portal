@@ -26,17 +26,25 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
     super.dispose();
   }
 
+  bool _matchesFilter(Customer customer, CustomerFilter filter) {
+    return switch (filter) {
+      CustomerFilter.all => true,
+      CustomerFilter.hotLeads => customer.status == CustomerStatus.hot,
+      CustomerFilter.pendingKyc => customer.status == CustomerStatus.pendingKyc,
+      CustomerFilter.closed => customer.status == CustomerStatus.closed,
+    };
+  }
+
+  String _chipLabel(CustomerFilter filter) {
+    final count = MockPortalData.customers
+        .where((customer) => _matchesFilter(customer, filter))
+        .length;
+    return '${filter.baseLabel} ($count)';
+  }
+
   List<Customer> get _filteredCustomers {
     return MockPortalData.customers.where((customer) {
-      final matchesFilter = switch (_selectedFilter) {
-        CustomerFilter.all => true,
-        CustomerFilter.hotLeads => customer.status == CustomerStatus.hot,
-        CustomerFilter.pendingKyc =>
-          customer.status == CustomerStatus.pendingKyc,
-        CustomerFilter.closed => customer.status == CustomerStatus.closed,
-      };
-
-      if (!matchesFilter) return false;
+      if (!_matchesFilter(customer, _selectedFilter)) return false;
       if (_searchQuery.trim().isEmpty) return true;
 
       final query = _searchQuery.trim().toLowerCase();
@@ -81,6 +89,7 @@ class _CustomerListScreenState extends State<CustomerListScreen> {
           _SearchAndFilterHeader(
             controller: _searchController,
             selectedFilter: _selectedFilter,
+            labelBuilder: _chipLabel,
             onSearchChanged: (value) {
               setState(() => _searchQuery = value);
             },
@@ -124,12 +133,14 @@ class _SearchAndFilterHeader extends StatelessWidget {
   const _SearchAndFilterHeader({
     required this.controller,
     required this.selectedFilter,
+    required this.labelBuilder,
     required this.onSearchChanged,
     required this.onFilterSelected,
   });
 
   final TextEditingController controller;
   final CustomerFilter selectedFilter;
+  final String Function(CustomerFilter) labelBuilder;
   final ValueChanged<String> onSearchChanged;
   final ValueChanged<CustomerFilter> onFilterSelected;
 
@@ -191,7 +202,7 @@ class _SearchAndFilterHeader extends StatelessWidget {
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
                   child: ChoiceChip(
                     label: Text(
-                      filter.label,
+                      labelBuilder(filter),
                       style: AppTextStyles.caption.copyWith(
                         color: isSelected
                             ? AppColors.white
